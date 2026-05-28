@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Progress Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Task dashboard navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div>
+          <p>FocusBoard</p>
+          <small>Daily task tracker</small>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Dashboard ranges">
+        <button class="nav-tab active" type="button" data-view="day">
+          <span class="icon" aria-hidden="true">D</span>
+          Day Dashboard
+        </button>
+        <button class="nav-tab" type="button" data-view="week">
+          <span class="icon" aria-hidden="true">W</span>
+          Week Dashboard
+        </button>
+        <button class="nav-tab" type="button" data-view="month">
+          <span class="icon" aria-hidden="true">M</span>
+          Monthly Dashboard
+        </button>
+      </nav>
+
+      <div class="sidebar-note">
+        <p>Today</p>
+        <strong id="todayLabel"></strong>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">Morning planning</p>
+          <h1 id="dashboardTitle">Day Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-button" id="seedTasksButton" type="button" title="Load sample tasks">
+            <span aria-hidden="true">+</span>
+            Sample
+          </button>
+          <button class="danger-button" id="clearCompletedButton" type="button" title="Remove completed tasks from this browser">
+            Clear Done
+          </button>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Task statistics">
+        <article class="stat-card total">
+          <p>Total Tasks</p>
+          <strong id="totalTasks">0</strong>
+          <span id="rangeLabel">Today</span>
+        </article>
+        <article class="stat-card pending">
+          <p>Pending</p>
+          <strong id="pendingTasks">0</strong>
+          <span>Need attention</span>
+        </article>
+        <article class="stat-card progress">
+          <p>In Progress</p>
+          <strong id="progressTasks">0</strong>
+          <span>Currently active</span>
+        </article>
+        <article class="stat-card completed">
+          <p>Completed</p>
+          <strong id="completedTasks">0</strong>
+          <span>Finished work</span>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <form class="task-form" id="taskForm">
+          <div class="section-heading">
+            <p>Add morning task</p>
+            <span>Plan time, progress, and status</span>
+          </div>
+
+          <label>
+            Task name
+            <input id="taskTitle" type="text" placeholder="Example: Finish UI dashboard" required>
+          </label>
+
+          <div class="form-row">
+            <label>
+              Date
+              <input id="taskDate" type="date" required>
+            </label>
+            <label>
+              Time
+              <input id="taskTime" type="time" required>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label>
+              Status
+              <select id="taskStatus">
+                <option value="pending">Pending</option>
+                <option value="progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+            </label>
+            <label>
+              Priority
+              <select id="taskPriority">
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            Progress: <span id="progressValue">0%</span>
+            <input id="taskProgress" type="range" min="0" max="100" value="0" step="5">
+          </label>
+
+          <label>
+            Notes
+            <textarea id="taskNotes" rows="4" placeholder="Small details, blockers, or reminders"></textarea>
+          </label>
+
+          <button class="primary-button" type="submit">Add Task</button>
+        </form>
+
+        <section class="task-panel" aria-live="polite">
+          <div class="panel-header">
+            <div class="section-heading">
+              <p id="taskListTitle">Today's tasks</p>
+              <span id="taskListSubtitle">Pending, progress, and completed work</span>
+            </div>
+            <select id="statusFilter" aria-label="Filter tasks by status">
+              <option value="all">All status</option>
+              <option value="pending">Pending</option>
+              <option value="progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="timeline" id="taskList"></div>
+          <div class="empty-state hidden" id="emptyState">
+            <div aria-hidden="true">OK</div>
+            <h2>No tasks in this view</h2>
+            <p>Add your morning tasks or switch dashboards to see your work by day, week, or month.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <template id="taskTemplate">
+    <article class="task-item">
+      <div class="task-time"></div>
+      <div class="task-body">
+        <div class="task-head">
+          <div>
+            <h2></h2>
+            <p class="task-meta"></p>
+          </div>
+          <span class="priority-badge"></span>
+        </div>
+        <p class="task-notes"></p>
+        <div class="task-progress">
+          <div class="progress-line">
+            <span></span>
+          </div>
+          <strong></strong>
+        </div>
+        <div class="task-actions">
+          <button type="button" data-action="pending">Pending</button>
+          <button type="button" data-action="progress">Progress</button>
+          <button type="button" data-action="completed">Done</button>
+          <button type="button" data-action="delete" class="delete-action">Delete</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
